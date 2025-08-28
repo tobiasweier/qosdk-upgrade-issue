@@ -1,5 +1,7 @@
 package io.gec.qosdk.entry.dependent;
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Collections;
 import java.util.Objects;
 import java.util.Optional;
@@ -28,7 +30,7 @@ public class EntryDependentResource
   extends PerResourcePollingDependentResource<KeyValue, Entry>
   implements ConfiguredDependentResource<ResourcePollerConfig>,
               Creator<KeyValue, Entry>,
-              Updater<KeyValue, Entry>, 
+              Updater<KeyValue, Entry>,
               Deleter<Entry> {
 
   public static final String NAME = "entry";
@@ -79,7 +81,7 @@ public class EntryDependentResource
       throw new RuntimeException(e);
     }
   }
-  
+
   @Override
   public void delete(Entry primary, Context<Entry> context) {
     log.info("Delete entry");
@@ -90,7 +92,13 @@ public class EntryDependentResource
     }
   }
 
-  @Override
+
+    @Override
+    protected Optional<KeyValue> selectTargetSecondaryResource(Set<KeyValue> secondaryResources, Entry primary, Context<Entry> context) {
+        return secondaryResources.stream().filter(kv -> kv.getKey().equals(primary.getMetadata().getName())).findFirst();
+    }
+
+    @Override
   public Set<KeyValue> fetchResources(Entry primaryResource) {
     log.info("Read entry");
     try {
